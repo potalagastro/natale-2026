@@ -416,5 +416,52 @@ document.getElementById("reset").addEventListener("click", ()=>{
   window.scrollTo({top:0,behavior:"smooth"});
 });
 </script>
+<script>
+/* Metriche anonime (visita, carrello, ordine_whatsapp) -> foglio «Ordini Natale 2026», scheda «Metriche». Nessun dato personale. */
+(function(){
+  var EP = "https://script.google.com/macros/s/AKfycbwArSZR3KDwcqVHfei_4EDF3srJsIVlMvn4toFZkIhevV-aVerMcvo8QuoIUXdyQQBE/exec";
+  if(!/^https:\/\/script\.google\.com\//.test(EP)) return;
+  try{
+    var ss = window.sessionStorage;
+    var src = ss.getItem("pota_src");
+    if(!src){
+      var ua = navigator.userAgent || "";
+      var qs = new URLSearchParams(location.search);
+      var ref = "";
+      try { ref = String(document.referrer || "").toLowerCase(); } catch(e){}
+      var p = qs.get("src");
+      p = p ? String(p).toLowerCase().replace(/[^a-z0-9_-]/g,"").slice(0,30) : "";
+      if(/Instagram/i.test(ua)) src = "instagram";
+      else if(/FBAN|FBAV|FB_IAB|FBIOS|FB4A/i.test(ua)) src = "facebook";
+      else if(/WhatsApp/i.test(ua)) src = "whatsapp";
+      else if(qs.has("fbclid")) src = "facebook";
+      else if(qs.has("igshid")) src = "instagram";
+      else if(/instagram\.com/.test(ref)) src = "instagram";
+      else if(/facebook\.com|\.fb\.com|\/\/fb\.com/.test(ref)) src = "facebook";
+      else if(/wa\.me|whatsapp/.test(ref)) src = "whatsapp";
+      else if(/google\./.test(ref)) src = "google";
+      else if(p) src = p;
+      else src = "diretto";
+      ss.setItem("pota_src", src);
+    }
+    var vid = ss.getItem("pota_vid");
+    if(!vid){ vid = Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4); ss.setItem("pota_vid", vid); }
+    var send = function(ev){
+      try{
+        var u = EP + "?metrica=" + encodeURIComponent(ev) + "&src=" + encodeURIComponent(src) + "&vid=" + encodeURIComponent(vid);
+        fetch(u, {method:"GET", mode:"no-cors", keepalive:true, cache:"no-store", credentials:"omit"}).catch(function(){});
+      }catch(e){}
+    };
+    if(!ss.getItem("pota_visita")){ ss.setItem("pota_visita","1"); send("visita"); }
+    var m = document.getElementById("menu");
+    if(m) m.addEventListener("click", function(e){
+      var b = e.target.closest && e.target.closest("button[data-id]");
+      if(b && Number(b.dataset.d) > 0 && !ss.getItem("pota_carrello")){ ss.setItem("pota_carrello","1"); send("carrello"); }
+    });
+    var go = document.getElementById("go");
+    if(go) go.addEventListener("click", function(){ if(go.getAttribute("href")) send("ordine_whatsapp"); });
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
