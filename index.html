@@ -11,7 +11,7 @@
 <style>
   :root{
     --bg:#f9f5ec; --card:#fffdf8; --ink:#262220; --muted:#6d655d;
-    --green:#1d3a2c; --red:#8e1b1f; --gold:#b8914f; --veg:#2f6b3a; --sl:#2a5a8a;
+    --green:#1d3a2c; --red:#8e1b1f; --gold:#b8914f; --veg:#2f6b3a; --sl:#2a5a8a; --gf:#8b5e34;
     --line:#e7dcc6;
   }
   *{box-sizing:border-box}
@@ -42,9 +42,10 @@
   .price span{font-family:Montserrat;font-size:11px;font-weight:500;color:inherit;opacity:.8}
   .tag{display:inline-block;font-size:9.5px;font-weight:700;border-radius:4px;padding:1px 4px;vertical-align:2px;margin-left:3px;border:1.3px solid}
   .tag.v{color:var(--veg);border-color:var(--veg)}
+  .tag.gf{color:var(--gf);border-color:var(--gf)}
   .tag.sl{color:var(--sl);border-color:var(--sl)}
   .tag.new{background:var(--gold);color:#fff;border-color:var(--gold);margin:0 4px 0 0}
-  .feat .tag.v,.box .tag.v{color:#fff;border-color:#fff}
+  .feat .tag.gf,.box .tag.gf,.feat .tag.v,.box .tag.v{color:#fff;border-color:#fff}
   .qty{display:flex;align-items:center;gap:0;flex-shrink:0}
   .qty button{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--green);background:transparent;color:var(--green);font-size:22px;line-height:1;font-weight:600;cursor:pointer;touch-action:manipulation}
   .qty button.plus{background:var(--green);color:#fff}
@@ -133,7 +134,7 @@
   </fieldset>
 
   <footer>
-    <b>V</b> vegetariano · <b>SL</b> senza lattosio · Prezzi in euro<br>
+    <b>GF</b> senza glutine · <b>SL</b> senza lattosio · <b>V</b> vegetariano · Prezzi in euro<br>
     Allergie o intolleranze? Scrivicelo nelle note: l'elenco degli allergeni è in negozio.<br>
     Il tonno contiene frutta a guscio (pistacchi).<br>
     Pota La Gastro · Via A. Volta 2, Prevalle (BS) · 347 1898298<br>
@@ -178,34 +179,34 @@ const MENU = [
     {id:"box", n:"Box aperitivo", d:"34 pezzi per 4 persone: mini croissant salati, mini arancini, crocchè, polpettine, mini torte salate. In forno 200° per 6-8 minuti", p:29, u:"box", cls:"box", nw:1},
   ]},
   {sec:"Antipasti", items:[
-    {id:"ricciola", n:"Ricciola a bassa temperatura", d:"morbida e succosa, con crostone di pane fatto in casa", p:9, nw:1},
-    {id:"insalata", n:"Insalata di mare", d:"il classico della Vigilia · 150 g", p:8},
-    {id:"polpo", n:"Polpo e patate", d:"tenerissimo, semplice come deve essere · 150 g", p:7.5},
-    {id:"gamberi", n:"Gamberi in salsa rosa", d:"il classico delle feste di una volta · 200 g", p:6.5},
+    {id:"ricciola", n:"Ricciola a bassa temperatura", d:"morbida e succosa, con crostone di pane fatto in casa", p:9, nw:1, gf:1, sl:1},
+    {id:"insalata", n:"Insalata di mare", d:"il classico della Vigilia · 150 g", p:8, gf:1, sl:1},
+    {id:"polpo", n:"Polpo e patate", d:"tenerissimo, semplice come deve essere · 150 g", p:7.5, gf:1, sl:1},
+    {id:"gamberi", n:"Gamberi in salsa rosa", d:"il classico delle feste di una volta · 200 g", p:6.5, gf:1},
     {id:"polpettine", n:"Polpettine di salmone e aneto", d:"morbide e profumate all'aneto · 3 pezzi", p:6.5},
-    {id:"carciofi", n:"Carciofi alla romana", d:"con crostone · 150 g", p:6.5, v:1, nw:1},
+    {id:"carciofi", n:"Carciofi alla romana", d:"con crostone · 150 g", p:6.5, nw:1, gf:1, sl:1, v:1},
   ]},
   {sec:"Primi", unit:"a porzione", items:[
-    {id:"lasmare", n:"Lasagnetta ai frutti di mare deluxe", d:"seppie, gamberi, cozze, vongole e merluzzo · 300 g", p:9, nw:1},
-    {id:"sugo", n:"Sugo allo scoglio extra", d:"basta cuocere la pasta · 250 g", p:8.5},
-    {id:"laszucca", n:"Lasagna zucca arrosto, rosmarino e gorgonzola", d:"300 g", p:7, v:1, sl:1},
+    {id:"lasmare", n:"Lasagnetta ai frutti di mare deluxe", d:"seppie, gamberi, cozze, vongole e merluzzo · 300 g", p:9, nw:1, sl:1},
+    {id:"sugo", n:"Sugo allo scoglio extra", d:"basta cuocere la pasta · 250 g", p:8.5, gf:1, sl:1},
+    {id:"laszucca", n:"Lasagna zucca arrosto, rosmarino e gorgonzola", d:"300 g", p:7, sl:1, v:1},
     {id:"lasbol", n:"Lasagna alla bolognese", d:"ragù cotto a lungo, come la domenica · 300 g", p:6.5, sl:1},
-    {id:"crescarc", n:"Crespelle carciofi e provola", d:"i nostri carciofi alla romana con provola filante", p:6, v:1, nw:1},
+    {id:"crescarc", n:"Crespelle carciofi e provola", d:"i nostri carciofi alla romana con provola filante", p:6, nw:1, v:1},
     {id:"crescotto", n:"Crespelle cotto e fontina", d:"le più amate", p:5},
   ]},
   {sec:"Secondi", unit:"a porzione", items:[
     {id:"cappone", n:"Cappone ripieno bresciano", d:"disossato e ripieno secondo la tradizione bresciana · 300 g", p:12.5},
-    {id:"cinghiale", n:"Stracotto di cinghiale", d:"cotto per ore, finché si scioglie in bocca · 280 g", p:12.5},
-    {id:"manzoolio", n:"Manzo all'olio", d:"il piatto simbolo della tradizione bresciana · 280 g", p:12},
-    {id:"brasato", n:"Brasato di manzo al Groppello", d:"brasato a lungo nel rosso della Valtènesi · 280 g", p:12},
-    {id:"seppie", n:"Seppioline in umido con piselli", d:"perfette con la polenta · 280 g", p:12, nw:1},
-    {id:"tonno", n:"Tonno in crosta di pistacchi", d:"con caponatina siciliana in agrodolce · 250 g · a temperatura ambiente", p:14, nw:1},
+    {id:"cinghiale", n:"Stracotto di cinghiale", d:"cotto per ore, finché si scioglie in bocca · 280 g", p:12.5, gf:1, sl:1},
+    {id:"manzoolio", n:"Manzo all'olio", d:"il piatto simbolo della tradizione bresciana · 280 g", p:12, sl:1},
+    {id:"brasato", n:"Brasato di manzo al Groppello", d:"brasato a lungo nel rosso della Valtènesi · 280 g", p:12, gf:1, sl:1},
+    {id:"seppie", n:"Seppioline in umido con piselli", d:"perfette con la polenta · 280 g", p:12, nw:1, gf:1, sl:1},
+    {id:"tonno", n:"Tonno in crosta di pistacchi", d:"con caponatina siciliana in agrodolce · 250 g · a temperatura ambiente", p:14, nw:1, gf:1, sl:1},
   ]},
   {sec:"Contorni", unit:"4,50 a porzione", items:[
-    {id:"patate", n:"Patate al forno", d:"dorate e croccanti", p:4.5, v:1},
-    {id:"verdure", n:"Verdure miste arrosto", d:"le verdure di stagione al forno", p:4.5, v:1},
-    {id:"peperoni", n:"Peperoni alla capricciosa", d:"la nostra ricetta, sfiziosa e colorata", p:4.5, v:1},
-    {id:"polenta", n:"Polenta dura", d:"da accompagnare a brasati e umidi", p:4.5, v:1},
+    {id:"patate", n:"Patate al forno", d:"dorate e croccanti", p:4.5, gf:1, sl:1, v:1},
+    {id:"verdure", n:"Verdure miste arrosto", d:"le verdure di stagione al forno", p:4.5, gf:1, sl:1, v:1},
+    {id:"peperoni", n:"Peperoni alla capricciosa", d:"la nostra ricetta, sfiziosa e colorata", p:4.5, sl:1, v:1},
+    {id:"polenta", n:"Polenta dura", d:"da accompagnare a brasati e umidi", p:4.5, sl:1, v:1},
     {id:"verza", n:"Verza ripiena di magro", d:"con il ripieno di magro della tradizione bresciana", p:4.5, v:1},
   ]},
   {sec:"Su preordine", items:[
@@ -254,7 +255,7 @@ function render(){
       const row = document.createElement("div");
       row.className = "item " + (it.cls||"") + (off?" off":"");
       row.id = "row-"+it.id;
-      const tags = (it.v?'<span class="tag v">V</span>':'') + (it.sl?'<span class="tag sl">SL</span>':'');
+      const tags = (it.gf?'<span class="tag gf">GF</span>':'') + (it.sl?'<span class="tag sl">SL</span>':'') + (it.v?'<span class="tag v">V</span>':'');
       const unit = it.u ? ` <span>al ${it.u}</span>` : (sec.unit ? ' <span>a porz.</span>' : '');
       row.innerHTML = `
         <div class="txt">
