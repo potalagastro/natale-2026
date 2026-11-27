@@ -464,5 +464,63 @@ document.getElementById("reset").addEventListener("click", ()=>{
   }catch(e){}
 })();
 </script>
+<script>
+/* Tracciamento carrello (piatti aggiunti/tolti, carrelli lasciati senza invio) -> «Ordini Natale 2026», scheda «Metriche carrello».
+   Solo lettura: non modifica carrello, totali o messaggio WhatsApp. Se fallisce, il cliente non vede nulla. Nessun dato personale. */
+(function(){
+  var EP = "https://script.google.com/macros/s/AKfycbzMX_qRaGJXLYxf5tDsSgJM5le8QNCSfDXbr0iwBRvG7u4Y8-5ZPy1LL7jrOwmuj01kyw/exec";
+  if(!/^https:\/\/script\.google\.com\//.test(EP)) return;
+  try{
+    var KEY = "pota-natale-2026", ss = window.sessionStorage, sent = 0, MAXSEND = 80;
+    var src = "", vid = "";
+    var ids = function(){ try{ src = ss.getItem("pota_src") || "diretto"; vid = ss.getItem("pota_vid") || ""; }catch(e){} };
+    var names = {};
+    try{ Array.prototype.forEach.call(document.querySelectorAll("#menu button[data-id][data-d='1']"), function(b){
+      var n = String(b.getAttribute("aria-label")||"").replace(/^Aggiungi\s+/,""); if(n) names[b.getAttribute("data-id")] = n; }); }catch(e){}
+    var nm = function(id){ return String(names[id] || id).replace(/[|~]/g," ").slice(0,80); };
+    var snap = function(){ try{ var q = (JSON.parse(localStorage.getItem(KEY)||"{}")||{}).q || {}, o = {};
+      for(var k in q){ var v = Math.floor(Number(q[k])||0); if(v>0) o[k]=v; } return o; }catch(e){ return null; } };
+    var sig = function(c){ return Object.keys(c||{}).sort().map(function(k){ return k+":"+c[k]; }).join(","); };
+    var send = function(ev, it, beacon){
+      try{
+        if(sent >= MAXSEND || !it) return; sent++; ids();
+        var u = EP + "?ev=" + encodeURIComponent(ev) + "&src=" + encodeURIComponent(src) + "&vid=" + encodeURIComponent(vid) + "&it=" + encodeURIComponent(it);
+        if(beacon && navigator.sendBeacon){ try{ if(navigator.sendBeacon(u)) return; }catch(e){} }
+        fetch(u, {method:"GET", mode:"no-cors", keepalive:true, cache:"no-store", credentials:"omit"}).catch(function(){});
+      }catch(e){}
+    };
+    var prev = snap() || {}, pend = {}, timer = null, waSig = null, abSig = null;
+    var flush = function(beacon){
+      try{ if(timer){ clearTimeout(timer); timer = null; }
+        var parts = []; for(var k in pend){ var p = pend[k]; if(p.o !== p.q) parts.push(nm(k)+"~"+p.o+"~"+p.q); }
+        pend = {}; if(parts.length) send("piatti", parts.slice(0,20).join("|"), beacon);
+      }catch(e){}
+    };
+    var check = function(){
+      try{ var cur = snap(); if(!cur) return; var keys = {}, k;
+        for(k in prev) keys[k]=1; for(k in cur) keys[k]=1;
+        var ch = false;
+        for(k in keys){ var a = prev[k]||0, b = cur[k]||0; if(a!==b){ ch = true; if(!pend[k]) pend[k] = {o:a, q:b}; else pend[k].q = b; } }
+        prev = cur;
+        if(ch){ if(timer) clearTimeout(timer); timer = setTimeout(function(){ flush(false); }, 2500); }
+      }catch(e){}
+    };
+    var later = function(){ try{ setTimeout(check, 60); }catch(e){} };
+    document.addEventListener("click", later, true);
+    document.addEventListener("click", later, false);
+    var go = document.getElementById("go");
+    if(go) go.addEventListener("click", function(){ try{ if(go.getAttribute("href")){ check(); flush(true); waSig = sig(prev); } }catch(e){} });
+    var leave = function(){
+      try{ check(); flush(true);
+        var s = sig(prev); if(!s || s === waSig || s === abSig) return; abSig = s;
+        var parts = []; for(var k in prev) parts.push(nm(k)+"~0~"+prev[k]);
+        send("carrello_abbandonato", parts.slice(0,20).join("|"), true);
+      }catch(e){}
+    };
+    document.addEventListener("visibilitychange", function(){ try{ if(document.visibilityState === "hidden") leave(); }catch(e){} });
+    window.addEventListener("pagehide", leave);
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
