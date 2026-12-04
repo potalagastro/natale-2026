@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://natale.potalagastro.com/sitemap.xml
