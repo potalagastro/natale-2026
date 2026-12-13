@@ -59,6 +59,15 @@
   .qrbox .orderlink{margin-top:8px}
   .upd{display:none;background:#fff4dc;border:1.5px solid var(--gold);border-radius:10px;padding:12px 14px;margin:16px 0 0;font-size:13.5px;line-height:1.45}
   .upd b{color:var(--red)}
+  .mode{background:var(--card);border:1.5px solid var(--gold);border-radius:12px;margin:16px 0 0}
+  .mode.on{background:#fff4dc}
+  .mode label{display:flex;gap:12px;align-items:flex-start;margin:0;padding:12px 14px;font-size:14.5px;font-weight:600;cursor:pointer}
+  .mode input[type="checkbox"]{width:22px;height:22px;min-width:22px;max-width:22px;flex:0 0 22px;margin:1px 0 0;padding:0;border:0;border-radius:4px;background:transparent;accent-color:var(--red)}
+  .mode-title{display:block;font-weight:700;line-height:1.35}
+  .mode.on .mode-title{color:var(--red)}
+  .mode-note{display:block;font-weight:500;font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.45}
+  .mode.on .mode-note{color:var(--ink)}
+  .sheet .acts .mode{margin:0}
   .closed{display:none;background:var(--red);color:#fff;border-radius:10px;padding:14px;margin:16px 0;text-align:center;font-weight:600}
   h2{font-family:"Playfair Display",serif;font-weight:900;color:var(--green);font-size:17px;letter-spacing:.18em;text-transform:uppercase;margin:28px 0 8px;display:flex;align-items:center;gap:10px}
   h2::after{content:"";flex:1;height:1px;background:var(--gold)}
@@ -120,6 +129,7 @@
   .sheet .stot b{font-family:"Playfair Display",serif;font-size:24px;color:var(--red)}
   .sheet .sn{font-size:13px;color:var(--muted);margin-top:10px}
   .sheet .warnupd{background:#fff4dc;border:1.5px solid var(--gold);border-radius:10px;padding:10px 12px;font-size:13px;margin:8px 0}
+  .sheet .warnupd[hidden]{display:none}
   .sheet .acts{display:flex;flex-direction:column;gap:10px;margin-top:18px}
   .sheet .send{justify-content:center;width:100%}
   .sheet .back{background:none;border:1.5px solid var(--green);color:var(--green);border-radius:12px;padding:13px;font:inherit;font-weight:600;font-size:15px;cursor:pointer}
@@ -154,6 +164,15 @@
   <p class="intro">Pota La Gastro è la gastronomia da asporto di Prevalle, in provincia di Brescia. Prepariamo il menù di Natale e della Vigilia per chi abita tra Gavardo, la Valle Sabbia e il lago di Garda. I piatti escono già cotti e a casa vanno solo riscaldati. Si scelgono le porzioni e si invia l'ordine su WhatsApp, con ritiro in negozio.</p>
 
   <div class="upd" id="upd"></div>
+  <div class="mode" id="mode">
+    <label for="upd-check">
+      <input type="checkbox" id="upd-check" aria-describedby="mode-note">
+      <span>
+        <span class="mode-title">Sto modificando un ordine già inviato</span>
+        <span class="mode-note" id="mode-note"></span>
+      </span>
+    </label>
+  </div>
   <div class="closed" id="closed">Le prenotazioni del Menù di Natale sono chiuse. Per informazioni scrivici su WhatsApp al 347 189 8298.</div>
 
   <div id="menu"></div>
@@ -179,7 +198,7 @@
     </select>
     <label for="note">Note (facoltative)</label>
     <textarea id="note" placeholder="Allergie, richieste particolari…"></textarea>
-    <div class="hint">Premendo <b>Invia su WhatsApp</b> vedi il riepilogo da controllare, poi si apre la chat con il messaggio già pronto: devi solo inviarlo. Ti rispondiamo per confermare l'ordine. Tutto già cotto, basta scaldare.</div>
+    <div class="hint">Premendo <b>Invia su WhatsApp</b> vedi il riepilogo da controllare, poi si apre la chat con il messaggio già pronto: devi solo inviarlo. Ti rispondiamo per confermare l'ordine. Tutto già cotto, basta scaldare. Se modifichi un ordine già inviato, anche da un altro telefono, spunta «Sto modificando un ordine già inviato».</div>
   </fieldset>
 
   <div class="qrbox">
@@ -210,8 +229,18 @@
 <div class="sheet-bg" id="sheetbg">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t">
     <h3 id="sh-t">Riepilogo del tuo ordine</h3>
+    <div id="sh-warn" class="warnupd" hidden></div>
     <div id="sh-body"></div>
     <div class="acts">
+      <div class="mode" id="mode-sheet">
+        <label for="upd-check-sheet">
+          <input type="checkbox" id="upd-check-sheet" aria-describedby="mode-note-sheet">
+          <span>
+            <span class="mode-title">Sto modificando un ordine già inviato</span>
+            <span class="mode-note" id="mode-note-sheet"></span>
+          </span>
+        </label>
+      </div>
       <a class="send" id="go" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>
         <span id="golbl">Conferma e invia su WhatsApp</span>
@@ -274,6 +303,9 @@ const allClosed = now >= CLOSE_ALL;
 const tortClosed = now >= CLOSE_TORTELLI;
 const qty = {};
 let sentAt = null;
+// null = segui sentAt (stesso browser). true/false = scelta esplicita del cliente,
+// anche da un altro dispositivo dove sentAt non c'è.
+let explicitUpdate = null;
 let upsold = {};
 let sheetAccepted = false;
 let sheetOpenUps = false;
@@ -287,13 +319,14 @@ function load(){
     const s = JSON.parse(localStorage.getItem("pota-natale-2026")||"{}");
     Object.assign(qty, s.q||{});
     if(s.sentAt) sentAt = s.sentAt;
+    if(s.explicitUpdate === true || s.explicitUpdate === false) explicitUpdate = s.explicitUpdate;
     if(s.upsold) upsold = s.upsold;
     ["nome","ora","note"].forEach(k=>{ if(s[k]) document.getElementById(k).value = s[k]; });
   }catch(e){}
 }
 function save(){
   try{
-    localStorage.setItem("pota-natale-2026", JSON.stringify({q:qty, nome:nome.value, ora:ora.value, note:note.value, sentAt, upsold}));
+    localStorage.setItem("pota-natale-2026", JSON.stringify({q:qty, nome:nome.value, ora:ora.value, note:note.value, sentAt, explicitUpdate, upsold}));
   }catch(e){}
 }
 
@@ -344,12 +377,50 @@ function update(){
     } else if(upsold[it.id]) { delete upsold[it.id]; }
   }); });
   TOTAL = tot;
+  const updating = isUpdate();
   const upd = document.getElementById("upd");
-  if(sentAt && !allClosed){
+  if(sentAt && updating && !allClosed){
     upd.style.display = "block";
     upd.innerHTML = "Hai già inviato un ordine il <b>" + when2(sentAt) + "</b>.<br>Per aggiungere o togliere porzioni, modifica qui sotto e rimandalo: <b>il nuovo ordine sostituisce il precedente</b>.";
+  } else if(sentAt && !updating && !allClosed){
+    upd.style.display = "block";
+    upd.innerHTML = "Risulta un ordine inviato il <b>" + when2(sentAt) + "</b>, ma hai scelto un <b>ordine nuovo</b>: non sostituirà il precedente.";
+  } else if(updating && !allClosed){
+    upd.style.display = "block";
+    upd.innerHTML = "Stai modificando un ordine già inviato. <b>Il nuovo ordine sostituisce il precedente</b> dello stesso numero WhatsApp.";
   } else upd.style.display = "none";
-  const sendWord = sentAt ? "Invia ordine aggiornato" : "Invia su WhatsApp";
+  const modeNote = updating
+    ? (sentAt
+      ? "Togli la spunta solo se questo è un ordine nuovo e separato, per esempio per un familiare. Invialo dallo stesso numero WhatsApp dell'ordine precedente."
+      : "Il messaggio inizierà con «ORDINE AGGIORNATO – SOSTITUISCE IL PRECEDENTE» e sostituirà l'ordine precedente dello stesso numero WhatsApp. Per un ordine nuovo, togli la spunta.")
+    : (sentAt
+      ? "Riattiva la spunta se invece vuoi sostituire l'ordine già inviato da questo browser."
+      : "Attivala se hai già ordinato, anche da un altro telefono o browser. Il messaggio dirà «ORDINE AGGIORNATO» e sostituirà l'ordine precedente dello stesso numero WhatsApp. Per un ordine nuovo, anche per un familiare, lasciala spenta.");
+  ["mode","mode-sheet"].forEach(id=>{
+    const box = document.getElementById(id);
+    if(!box) return;
+    box.hidden = allClosed;
+    box.classList.toggle("on", updating);
+  });
+  const chk = document.getElementById("upd-check");
+  const chkSheet = document.getElementById("upd-check-sheet");
+  if(chk) chk.checked = updating;
+  if(chkSheet) chkSheet.checked = updating;
+  const noteEl = document.getElementById("mode-note");
+  const noteSheet = document.getElementById("mode-note-sheet");
+  if(noteEl) noteEl.textContent = modeNote;
+  if(noteSheet) noteSheet.textContent = modeNote;
+  const shWarn = document.getElementById("sh-warn");
+  if(shWarn){
+    if(updating && sentAt){
+      shWarn.hidden = false;
+      shWarn.innerHTML = "🔄 Questo ordine <b>sostituisce</b> quello inviato il " + when2(sentAt) + ".";
+    } else if(updating){
+      shWarn.hidden = false;
+      shWarn.innerHTML = "🔄 Questo ordine <b>sostituisce</b> quello già inviato dallo stesso numero WhatsApp.";
+    } else shWarn.hidden = true;
+  }
+  const sendWord = updating ? "Invia ordine aggiornato" : "Invia su WhatsApp";
   document.getElementById("sendlbl").textContent = sendWord;
   const sendlbl2 = document.getElementById("sendlbl2");
   if(sendlbl2) sendlbl2.textContent = sendWord;
@@ -372,7 +443,7 @@ function update(){
     g.rows.forEach(r=>body.push("• " + r.q + " × " + r.n + " — € " + fmt(r.sub) + (upsold[r.id] ? " ✨ aggiunto dal suggerimento" : "")));
   });
   const msg = [
-    sentAt ? "🔄 *ORDINE AGGIORNATO – SOSTITUISCE IL PRECEDENTE* (del " + when + ")" : null,
+    updating ? ("🔄 *ORDINE AGGIORNATO – SOSTITUISCE IL PRECEDENTE*" + (sentAt ? " (del " + when + ")" : "")) : null,
     "🎄 *ORDINE MENÙ DI NATALE 2026*",
     "👤 Nome: " + (nome.value.trim()||"—"),
     "🕙 Ritiro giovedì 24/12: " + (ora.value||"—"),
@@ -386,7 +457,17 @@ function update(){
   const go = document.getElementById("go");
   if(valid){ go.setAttribute("href", "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(msg)); }
   else { go.removeAttribute("href"); }
+  const golbl = document.getElementById("golbl");
+  if(golbl) golbl.textContent = updating ? "Conferma e invia ordine aggiornato" : "Conferma e invia su WhatsApp";
+  const sht = document.getElementById("sh-t");
+  if(sht) sht.textContent = updating ? "Riepilogo dell'ordine aggiornato" : "Riepilogo del tuo ordine";
   save();
+}
+
+function isUpdate(){
+  if(explicitUpdate === true) return true;
+  if(explicitUpdate === false) return false;
+  return !!sentAt;
 }
 
 const nome = document.getElementById("nome"), ora = document.getElementById("ora"), note = document.getElementById("note");
@@ -404,12 +485,16 @@ document.getElementById("menu").addEventListener("click", e=>{
 });
 [nome,ora,note].forEach(el=>el.addEventListener("input", ()=>{ errBox.style.display="none"; update(); }));
 ora.addEventListener("change", update);
+function onUpdateChoice(e){
+  explicitUpdate = e.target.checked;
+  update();
+}
+document.getElementById("upd-check").addEventListener("change", onUpdateChoice);
+document.getElementById("upd-check-sheet").addEventListener("change", onUpdateChoice);
 
 const esc = t => t.replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function openSheet(){
-  let h = "";
-  if(sentAt) h += '<div class="warnupd">🔄 Questo ordine <b>sostituisce</b> quello inviato il ' + when2(sentAt) + '.</div>';
-  h += '<div class="who">👤 <b>' + esc(nome.value.trim()) + '</b><br>🕙 Ritiro giovedì 24 dicembre, ' + esc(ora.value) + '<br>📍 Via A. Volta 2, Prevalle</div>';
+  let h = '<div class="who">👤 <b>' + esc(nome.value.trim()) + '</b><br>🕙 Ritiro giovedì 24 dicembre, ' + esc(ora.value) + '<br>📍 Via A. Volta 2, Prevalle</div>';
   groups.filter(g=>g.rows.length).forEach(g=>{
     h += '<div class="grp">' + g.sec + '</div>';
     g.rows.forEach(r=>{ h += '<div class="ln"><span>' + r.q + ' × ' + r.n + '</span><span>€ ' + fmt(r.sub) + '</span></div>'; });
@@ -418,7 +503,6 @@ function openSheet(){
   if(note.value.trim()) h += '<div class="sn">📝 ' + esc(note.value.trim()) + '</div>';
   h += suggestion();
   document.getElementById("sh-body").innerHTML = h;
-  document.getElementById("golbl").textContent = sentAt ? "Conferma e invia ordine aggiornato" : "Conferma e invia su WhatsApp";
   document.getElementById("sheetbg").classList.add("open");
 
   document.body.style.overflow = "hidden";
@@ -459,7 +543,7 @@ document.getElementById("back").addEventListener("click", closeSheet);
 document.getElementById("sheetbg").addEventListener("click", e=>{ if(e.target.id==="sheetbg") closeSheet(); });
 document.getElementById("go").addEventListener("click", e=>{
   if(!e.currentTarget.hasAttribute("href")){ e.preventDefault(); return; }
-  setTimeout(()=>{ sentAt = Date.now(); save(); closeSheet(); update(); }, 800);
+  setTimeout(()=>{ sentAt = Date.now(); explicitUpdate = null; save(); closeSheet(); update(); }, 800);
 });
 document.getElementById("send").addEventListener("click", e=>{
   e.preventDefault();
