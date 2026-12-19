@@ -27,7 +27,7 @@
     "addressRegion": "BS",
     "addressCountry": "IT"
   },
-  "description": "Menù di Natale e della Vigilia da asporto. Ritiro in negozio giovedì 24 dicembre 2026, dalle 9:00 alle 17:00, in Via A. Volta 2, Prevalle (BS). Prenotazione entro domenica 20 dicembre 2026. Pagamento al ritiro."
+  "description": "Menù di Natale e della Vigilia da asporto. Ritiro in negozio giovedì 24 dicembre 2026, dalle 9:00 alle 17:00, in Via A. Volta 2, Prevalle (BS). Prenotazione entro domenica 20 dicembre 2026 alle 19:00. Pagamento al ritiro."
 }
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -68,7 +68,7 @@
   .mode-note{display:block;font-weight:500;font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.45}
   .mode.on .mode-note{color:var(--ink)}
   .sheet .acts .mode{margin:0}
-  .closed{display:none;background:var(--red);color:#fff;border-radius:10px;padding:14px;margin:16px 0;text-align:center;font-weight:600}
+  .closed{display:none;background:var(--red);color:#fff;border-radius:10px;padding:14px;margin:16px 0;text-align:center;font-weight:600;line-height:1.45}
   h2{font-family:"Playfair Display",serif;font-weight:900;color:var(--green);font-size:17px;letter-spacing:.18em;text-transform:uppercase;margin:28px 0 8px;display:flex;align-items:center;gap:10px}
   h2::after{content:"";flex:1;height:1px;background:var(--gold)}
   h2 small{font-family:Montserrat;font-size:12px;letter-spacing:0;color:var(--muted);font-weight:500;text-transform:none}
@@ -157,7 +157,7 @@
     <div class="info">
       Ritiro in negozio <b>giovedì 24 dicembre 2026</b>, dalle <b>9:00 alle 17:00</b>.<br>
       Via A. Volta 2, Prevalle (BS).<br>
-      Prenota entro <b>domenica 20 dicembre 2026</b>. Pagamento al ritiro.<br>
+      Prenota entro <b>domenica 20 dicembre 2026 alle 19:00</b>. Pagamento al ritiro.<br>
       WhatsApp <a href="https://wa.me/393471898298">347 189 8298</a>
     </div>
   </header>
@@ -173,7 +173,7 @@
       </span>
     </label>
   </div>
-  <div class="closed" id="closed">Le prenotazioni del Menù di Natale sono chiuse. Per informazioni scrivici su WhatsApp al 347 189 8298.</div>
+  <div class="closed" id="closed">Le prenotazioni del Menù di Natale sono chiuse. <br>Giovedì 24 dicembre (<b>9:00–17:00</b>) trovi comunque in negozio un super banco ricco di proposte per le feste: nessuna prenotazione, vendita libera con la formula primo arrivato, primo servito fino a esaurimento. <br>Info su WhatsApp al <b>347 189 8298</b>.</div>
 
   <div id="menu"></div>
 
@@ -253,8 +253,8 @@
 
 <script>
 const PHONE = "393471898298";
-// Chiusura ordini: domenica 20/12/2026 fine giornata. Tortelli: sabato 19/12/2026.
-const CLOSE_ALL = new Date("2026-12-21T00:00:00+01:00");
+// Chiusura ordini: domenica 20/12/2026 alle 19:00 CET. Tortelli: sabato 19/12/2026.
+const CLOSE_ALL = new Date("2026-12-20T19:00:00+01:00");
 const CLOSE_TORTELLI = new Date("2026-12-20T00:00:00+01:00");
 
 const MENU = [
